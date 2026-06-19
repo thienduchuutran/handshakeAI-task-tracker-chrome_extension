@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f17;
+      --bg2: #1a1a2e;
+      --bg3: #252540;
+      --accent: #a78bfa;
+      --accent2: #818cf8;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+      --radius: 10px;
+    }
+
+    body {
+      width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 0 0 8px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .logo {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .header-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .header-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .settings-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      transition: background 0.15s, color 0.15s;
+    }
+    .settings-btn:hover { background: var(--bg3); color: var(--text); }
+
+    /* Main counter area */
+    .main {
+      padding: 16px 14px 12px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .count-big {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      color: var(--accent);
+      transition: color 0.3s;
+    }
+    .count-big.complete { color: var(--green); }
+    .count-goal {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--bg3);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.4,0,0.2,1), background 0.3s;
+    }
+    .progress-bar-fill.complete {
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat-val.good { color: var(--green); }
+    .stat-val.warn { color: var(--amber); }
+    .stat-val.purple { color: var(--accent); }
+
+    /* ETA / pacing */
+    .pacing {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pacing-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .pacing-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .pacing-text strong { color: var(--text); }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 6px;
+      padding: 0 14px;
+      margin-top: 10px;
+    }
+    .btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:hover { background: var(--bg3); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f0f17;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #c4b5fd; }
+    .btn-danger { border-color: rgba(248,113,113,0.3); }
+    .btn-danger:hover { background: rgba(248,113,113,0.1); color: var(--red); }
+
+    /* History */
+    .section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      padding: 12px 14px 5px;
+    }
+    .history-list {
+      max-height: 100px;
+      overflow-y: auto;
+      padding: 0 14px;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .hi-time { color: var(--muted); }
+    .hi-count {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .hi-source {
+      color: var(--muted);
+      font-size: 10px;
+      background: var(--bg3);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .history-list::-webkit-scrollbar { width: 3px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
+
+    /* Settings panel */
+    .settings-panel {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .settings-panel.open { display: block; }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .settings-label { font-size: 12px; color: var(--text); }
+    .settings-label small { display: block; color: var(--muted); font-size: 10px; margin-top: 1px; }
+    input[type="number"] {
+      width: 64px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 4px 8px;
+      text-align: center;
+    }
+    input[type="number"]:focus { outline: 1px solid var(--accent); }
+
+    .toggle-switch {
+      position: relative;
+      width: 34px;
+      height: 18px;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg3);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .toggle-switch input:checked + .slider { background: rgba(167,139,250,0.3); }
+    .toggle-switch input:checked + .slider::before { transform: translateX(16px); background: var(--accent); }
+
+    .save-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .save-btn:hover { background: var(--accent); color: #0f0f17; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      padding: 6px 14px 2px;
+      border-top: 1px solid var(--border);
+    }
+    kbd {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-family: monospace;
+      font-size: 9px;
+    }
+
+    .detection-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .detection-badge.on { background: rgba(74,222,128,0.12); color: #4ade80; }
+    .detection-badge.off { background: rgba(148,163,184,0.12); color: var(--muted); }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">📋</div>
+    <div>
+      <div class="header-title">Task Tracker</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="detection-badge on" id="detect-badge">
+      <div class="dot"></div>
+      <span>auto-detect</span>
+    </div>
+    <button class="settings-btn" id="settings-toggle" title="Settings">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <div class="count-big" id="count-big">0</div>
+      <div class="count-goal">/ <span id="goal-display">68</span> tasks</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Done</div>
+      <div class="stat-val purple" id="stat-done">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Left</div>
+      <div class="stat-val" id="stat-left">68</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">%</div>
+      <div class="stat-val" id="stat-pct">0%</div>
+    </div>
+  </div>
+
+  <div class="pacing" id="pacing-row">
+    <div class="pacing-icon">⏱️</div>
+    <div class="pacing-text" id="pacing-text">Start your first task to see pacing info.</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" id="btn-add">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+    Count task
+  </button>
+  <button class="btn" id="btn-undo" title="Undo last count">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    Undo
+  </button>
+  <button class="btn btn-danger" id="btn-reset" title="Reset today's count">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    Reset
+  </button>
+</div>
+
+<div class="section-label">Recent completions</div>
+<div class="history-list" id="history-list">
+  <div style="color: var(--muted); font-size: 11px; padding: 6px 0;">No tasks counted yet today.</div>
+</div>
+
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-row">
+    <div class="settings-label">
+      Daily goal
+      <small>Tasks per day target</small>
+    </div>
+    <input type="number" id="goal-input" min="1" max="500" value="68">
+  </div>
+  <div class="settings-row">
+    <div class="settings-label">
+      Auto-detect submissions
+      <small>Watch for submit events on platform</small>
+    </div>
+    <label class="toggle-switch">
+      <input type="checkbox" id="auto-detect-toggle" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="settings-row">
+    <div class="settings-label">
+      Milestone notifications
+      <small>Alert at 25%, 50%, 75%, 100%</small>
+    </div>
+    <label class="toggle-switch">
+      <input type="checkbox" id="notif-toggle" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <button class="save-btn" id="save-settings">Save settings</button>
+</div>
+
+<div class="footer-note">
+  Hotkey: <kbd>Ctrl+Shift+K</kbd> to count a task from any page
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
